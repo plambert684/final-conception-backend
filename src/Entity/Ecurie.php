@@ -6,6 +6,7 @@ use App\Repository\EcurieRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -16,10 +17,12 @@ class Ecurie
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['ecurie:read', 'pilote:read', 'infraction:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 100, unique: true)]
     #[Assert\Length(min: 3, max: 100)]
+    #[Groups(['ecurie:read', 'pilote:read', 'infraction:read'])]
     private ?string $nom = null;
 
     #[ORM\ManyToOne]
@@ -30,6 +33,7 @@ class Ecurie
      * @var Collection<int, Pilote>
      */
     #[ORM\OneToMany(targetEntity: Pilote::class, mappedBy: 'ecurie')]
+    #[Groups(['ecurie:read'])]
     private Collection $pilotes;
 
     public function __construct()

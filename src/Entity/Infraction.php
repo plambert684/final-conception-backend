@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\InfractionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -16,31 +17,39 @@ class Infraction
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['infraction:read'])]
     private ?int $id = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\Positive]
+    #[Groups(['infraction:read'])]
     private ?int $points = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\Positive]
+    #[Groups(['infraction:read'])]
     private ?int $montant = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank]
+    #[Groups(['infraction:read'])]
     private ?string $description = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
+    #[Groups(['infraction:read'])]
     private ?string $course = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Groups(['infraction:read'])]
     private ?\DateTime $date = null;
 
     #[ORM\ManyToOne(inversedBy: 'infractions')]
+    #[Groups(['infraction:read'])]
     private ?Pilote $pilote = null;
 
     #[ORM\ManyToOne]
+    #[Groups(['infraction:read'])]
     private ?Ecurie $ecurie = null;
 
     #[Assert\Callback]

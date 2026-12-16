@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PiloteRepository::class)]
@@ -16,28 +17,35 @@ class Pilote
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['ecurie:read', 'pilote:read', 'infraction:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
     #[Assert\Length(min: 3, max: 50)]
+    #[Groups(['ecurie:read', 'pilote:read', 'infraction:read'])]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 150)]
     #[Assert\Length(min: 3, max: 150)]
+    #[Groups(['ecurie:read', 'pilote:read', 'infraction:read'])]
     private ?string $nom = null;
 
     #[ORM\Column(options: ['default' => 12])]
     #[Assert\Range(min: 0, max: 12)]
+    #[Groups(['pilote:read'])]
     private ?int $pointsPermis = 12;
 
     #[ORM\Column(enumType: StatutPilote::class)]
+    #[Groups(['ecurie:read', 'pilote:read'])]
     private ?StatutPilote $statut = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Groups(['pilote:read'])]
     private ?\DateTimeImmutable $dateDebutF1 = null;
 
     #[ORM\ManyToOne(inversedBy: 'pilotes')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['pilote:read'])]
     private ?Ecurie $ecurie = null;
 
     /**
