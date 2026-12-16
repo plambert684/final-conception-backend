@@ -23,6 +23,7 @@ final class ApiExceptionListener
 
         $contenu = ['erreur' => match ($status) {
             400 => 'Requête invalide.',
+            403 => 'Accès refusé : droits insuffisants.',
             404 => 'Ressource introuvable.',
             405 => 'Méthode HTTP non autorisée.',
             415 => 'Le corps de la requête doit être en JSON.',

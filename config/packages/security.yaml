@@ -10,6 +10,7 @@ security:
             memory:
                 users:
                     admin: { password: '$2y$13$gD1UdOaP2jq8Vh2lzL3gq.HB0kyr5LKEdn/0DJ0xudmw.NPfWYmcq', roles: ['ROLE_ADMIN'] }
+                    user: { password: '$2y$13$ms3GrLFP2mx2D/ZinZe3ker30bDEJCsTGh6MLTqbRt3f6etHU92.a', roles: ['ROLE_USER'] }
 
     firewalls:
         dev:

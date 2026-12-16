@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -75,6 +76,7 @@ final class InfractionController extends AbstractController
     }
 
     #[Route('/api/infractions', methods: ['POST'], format: 'json')]
+    #[IsGranted('ROLE_ADMIN')]
     public function infliger(
         #[MapRequestPayload] InfractionInput $input,
         EcurieRepository $ecurieRepository,
