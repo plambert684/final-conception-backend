@@ -2,12 +2,15 @@
 
 namespace App\Entity;
 
-use App\Enum\TypeInfraction;
 use App\Repository\InfractionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: InfractionRepository::class)]
+#[Assert\Expression('(this.getPilote() === null) !== (this.getEcurie() === null)', message: 'Une infraction concerne soit un pilote, soit une écurie.')]
+#[Assert\Expression('this.getPoints() !== null or this.getMontant() !== null', message: 'Une infraction est une pénalité en points ou une amende en euros.')]
 class Infraction
 {
     #[ORM\Id]
@@ -15,49 +18,51 @@ class Infraction
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::SIMPLE_ARRAY, enumType: TypeInfraction::class)]
-    private array $type = [];
-
     #[ORM\Column(nullable: true)]
+    #[Assert\Positive]
     private ?int $points = null;
 
     #[ORM\Column(nullable: true)]
+    #[Assert\Positive]
     private ?int $montant = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank]
     private ?string $description = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
     private ?string $course = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $date = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Ecurie $ecurie_id = null;
-
     #[ORM\ManyToOne(inversedBy: 'infractions')]
-    private ?Pilote $pilote_id = null;
+    private ?Pilote $pilote = null;
+
+    #[ORM\ManyToOne]
+    private ?Ecurie $ecurie = null;
+
+    #[Assert\Callback]
+    public function validerCumulPoints(ExecutionContextInterface $context): void
+    {
+        if (null === $this->pilote || null === $this->points) {
+            return;
+        }
+        $total = $this->points;
+        foreach ($this->pilote->getInfractions() as $infraction) {
+            if ($infraction !== $this) {
+                $total += $infraction->getPoints() ?? 0;
+            }
+        }
+        if ($total > 12) {
+            $context->buildViolation('Un pilote ne peut pas dépasser 12 points d\'infraction.')->atPath('points')->addViolation();
+        }
+    }
 
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    /**
-     * @return TypeInfraction[]
-     */
-    public function getType(): array
-    {
-        return $this->type;
-    }
-
-    public function setType(array $type): static
-    {
-        $this->type = $type;
-
-        return $this;
     }
 
     public function getPoints(): ?int
@@ -120,26 +125,26 @@ class Infraction
         return $this;
     }
 
-    public function getEcurieId(): ?Ecurie
+    public function getPilote(): ?Pilote
     {
-        return $this->ecurie_id;
+        return $this->pilote;
     }
 
-    public function setEcurieId(?Ecurie $ecurie_id): static
+    public function setPilote(?Pilote $pilote): static
     {
-        $this->ecurie_id = $ecurie_id;
+        $this->pilote = $pilote;
 
         return $this;
     }
 
-    public function getPiloteId(): ?Pilote
+    public function getEcurie(): ?Ecurie
     {
-        return $this->pilote_id;
+        return $this->ecurie;
     }
 
-    public function setPiloteId(?Pilote $pilote_id): static
+    public function setEcurie(?Ecurie $ecurie): static
     {
-        $this->pilote_id = $pilote_id;
+        $this->ecurie = $ecurie;
 
         return $this;
     }

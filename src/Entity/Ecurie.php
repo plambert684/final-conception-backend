@@ -6,8 +6,11 @@ use App\Repository\EcurieRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EcurieRepository::class)]
+#[UniqueEntity('nom')]
 class Ecurie
 {
     #[ORM\Id]
@@ -15,18 +18,23 @@ class Ecurie
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 100, unique: true)]
+    #[Assert\Length(min: 3, max: 100)]
     private ?string $nom = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Moteur $moteur = null;
 
     /**
      * @var Collection<int, Pilote>
      */
     #[ORM\OneToMany(targetEntity: Pilote::class, mappedBy: 'ecurie')]
-    private Collection $pilote_id;
+    private Collection $pilotes;
 
     public function __construct()
     {
-        $this->pilote_id = new ArrayCollection();
+        $this->pilotes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -46,30 +54,42 @@ class Ecurie
         return $this;
     }
 
+    public function getMoteur(): ?Moteur
+    {
+        return $this->moteur;
+    }
+
+    public function setMoteur(?Moteur $moteur): static
+    {
+        $this->moteur = $moteur;
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, Pilote>
      */
-    public function getPiloteId(): Collection
+    public function getPilotes(): Collection
     {
-        return $this->pilote_id;
+        return $this->pilotes;
     }
 
-    public function addPiloteId(Pilote $piloteId): static
+    public function addPilote(Pilote $pilote): static
     {
-        if (!$this->pilote_id->contains($piloteId)) {
-            $this->pilote_id->add($piloteId);
-            $piloteId->setEcurie($this);
+        if (!$this->pilotes->contains($pilote)) {
+            $this->pilotes->add($pilote);
+            $pilote->setEcurie($this);
         }
 
         return $this;
     }
 
-    public function removePiloteId(Pilote $piloteId): static
+    public function removePilote(Pilote $pilote): static
     {
-        if ($this->pilote_id->removeElement($piloteId)) {
+        if ($this->pilotes->removeElement($pilote)) {
             // set the owning side to null (unless already changed)
-            if ($piloteId->getEcurie() === $this) {
-                $piloteId->setEcurie(null);
+            if ($pilote->getEcurie() === $this) {
+                $pilote->setEcurie(null);
             }
         }
 

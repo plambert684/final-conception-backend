@@ -6,7 +6,9 @@ use App\Enum\StatutPilote;
 use App\Repository\PiloteRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PiloteRepository::class)]
 class Pilote
@@ -16,30 +18,32 @@ class Pilote
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 50)]
+    #[Assert\Length(min: 3, max: 50)]
     private ?string $prenom = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 150)]
+    #[Assert\Length(min: 3, max: 150)]
     private ?string $nom = null;
 
-    #[ORM\Column]
-    private ?int $pointsPermis = null;
+    #[ORM\Column(options: ['default' => 12])]
+    #[Assert\Range(min: 0, max: 12)]
+    private ?int $pointsPermis = 12;
 
-    #[ORM\Column(nullable: true, enumType: StatutPilote::class)]
+    #[ORM\Column(enumType: StatutPilote::class)]
     private ?StatutPilote $statut = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Ecurie $ecurie_id = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private ?\DateTimeImmutable $dateDebutF1 = null;
 
-    #[ORM\ManyToOne(inversedBy: 'pilote_id')]
+    #[ORM\ManyToOne(inversedBy: 'pilotes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Ecurie $ecurie = null;
 
     /**
      * @var Collection<int, Infraction>
      */
-    #[ORM\OneToMany(targetEntity: Infraction::class, mappedBy: 'pilote_id')]
+    #[ORM\OneToMany(targetEntity: Infraction::class, mappedBy: 'pilote')]
     private Collection $infractions;
 
     public function __construct()
@@ -100,14 +104,14 @@ class Pilote
         return $this;
     }
 
-    public function getEcurieId(): ?Ecurie
+    public function getDateDebutF1(): ?\DateTimeImmutable
     {
-        return $this->ecurie_id;
+        return $this->dateDebutF1;
     }
 
-    public function setEcurieId(?Ecurie $ecurie_id): static
+    public function setDateDebutF1(\DateTimeImmutable $dateDebutF1): static
     {
-        $this->ecurie_id = $ecurie_id;
+        $this->dateDebutF1 = $dateDebutF1;
 
         return $this;
     }
@@ -136,7 +140,7 @@ class Pilote
     {
         if (!$this->infractions->contains($infraction)) {
             $this->infractions->add($infraction);
-            $infraction->setPiloteId($this);
+            $infraction->setPilote($this);
         }
 
         return $this;
@@ -146,8 +150,8 @@ class Pilote
     {
         if ($this->infractions->removeElement($infraction)) {
             // set the owning side to null (unless already changed)
-            if ($infraction->getPiloteId() === $this) {
-                $infraction->setPiloteId(null);
+            if ($infraction->getPilote() === $this) {
+                $infraction->setPilote(null);
             }
         }
 
